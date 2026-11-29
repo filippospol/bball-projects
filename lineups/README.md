@@ -17,9 +17,9 @@ A quick example:
 source("lineups/nba_5manlineups.R")
 source("lineups/minutes_heatmap.R")
 
-five <- nba_5manlineups("2026-27", min_poss = 100)
-mins <- minutes_heatmap("2024-25", "BOS")
-cont <- lineup_continuity("2024-25", output = "chart")
+five = nba_5manlineups("2026-27", min_poss = 100)
+mins = minutes_heatmap("2024-25", "BOS")
+cont = lineup_continuity("2024-25", output = "chart")
 ```
 
 Two things to keep in mind. `last_n` on the heatmaps limits them to a team's most recent N games. And ESPN's substitution data is imperfect, so `rotation_heatmap` reconstructs the on-court five itself and can leave small gaps — it reports the average reconstructed on-court count (should land near 5), and if that's off, the sub in/out mapping inside the script is where to look. `lineup_continuity` also pulls `bbref/bbref_lineups.R` and `bbref/bbref_odds.R` the first time it runs.
