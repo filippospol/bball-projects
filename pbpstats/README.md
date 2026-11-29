@@ -23,9 +23,9 @@ The columns keep pbpstats' own names by default (`AtRimFGM`, `TsPct`, `OnOffRtg`
 source("pbpstats/pbpstats_helpers.R")
 source("pbpstats/pbp_totals.R")
 
-tot  <- pbp_totals("2026-27", type = "Player", stat_type = "Per100Possessions")
-logs <- pbp_game_logs("2026-27", "CJ McCollum")
-wowy <- pbp_wowy("2026-27", c("Dorian Finney-Smith", "Nickeil Alexander-Walker"))
+tot  = pbp_totals("2026-27", type = "Player", stat_type = "Per100Possessions")
+logs = pbp_game_logs("2026-27", "CJ McCollum")
+wowy = pbp_wowy("2026-27", c("Dorian Finney-Smith", "Nickeil Alexander-Walker"))
 ```
 
 Each function grabs `pbpstats_helpers.R` the first time it runs, so that file needs to be in the repo as well. `pbp_on_off` is the only one I haven't run against a saved response yet, so keep an eye on it the first time.
