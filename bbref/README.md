@@ -31,11 +31,11 @@ source("bbref/bbref_helpers.R")
 source("bbref/bbref_player_stats.R")
 source("bbref/bbref_rookies.R")
 
-adv  <- bbref_player_stats("2026-27", mode = "advanced")
-rook <- bbref_rookies("2026-27")
-opp  <- bbref_team_stats("2024-25", mode = "shooting", side = "opponent")
-ids  <- bbref_gameid_date(2025, 4, 13)
-box  <- purrr::map_dfr(ids, bbref_game_log)
+adv  = bbref_player_stats("2026-27", mode = "advanced")
+rook = bbref_rookies("2026-27")
+opp  = bbref_team_stats("2024-25", mode = "shooting", side = "opponent")
+ids  = bbref_gameid_date(2025, 4, 13)
+box  = purrr::map_dfr(ids, bbref_game_log)
 ```
 
 Each function pulls in `bbref_helpers.R` the first time it runs, so make sure that file is in the repo too. And `bbref_schedule()` hasn't been tested against a saved page yet, so keep an eye on it the first time you run it.
