@@ -299,4 +299,4 @@ write.csv(pbp_team, paste0("pbp_team_", season, "_totals.csv"), row.names = FALS
 write.csv(bbref_team, paste0("bbref_team_", season, ".csv"), row.names = FALSE)
 write.csv(team_form, paste0("nba_team_form_", season, ".csv"), row.names = FALSE)
 write.csv(conf_summary, paste0("nba_conference_summary_", season, ".csv"), row.names = FALSE)
-jsonlite::write_json(list(master = nba_team_master, pbp = pbp_team, bbref = bbref_team, form = team_form, conference = conf_summary), paste0("nba_teams_", season, ".json"), dataframe = "rows", na = "null", auto_unbox = TRUE)
+jsonlite::write_json(list(master = nba_team_master, pbp = pbp_team, bbref = bbref_team, form = team_form, conference = conf_summary), paste0("teams.json"), dataframe = "rows", na = "null", auto_unbox = TRUE)
