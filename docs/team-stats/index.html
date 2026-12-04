@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>nba scout — team stats</title>
+<title>nba team stats</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -88,7 +88,7 @@
 </head>
 <body>
 <div class="shell">
-  <div class="prompt">scout <span class="mut">~/nba/2026-27</span> ❯ <span class="arg" id="cmd">team</span><span class="cursor"></span></div>
+  <div class="prompt"><span class="mut">~/nba/2026-27</span> ❯ <span class="arg" id="cmd">team</span><span class="cursor"></span></div>
   <div class="ctrl" id="ctrl" style="display:none">
     <div class="seg"><button id="mTeam" class="on" type="button">team</button> <span class="mut">/</span> <button id="mCmp" type="button">compare</button></div>
     <span id="pickTeam"><label>pick</label> <select id="selA"></select></span>
@@ -167,6 +167,27 @@ const M=[
  {tab:"playtype",side:"def",label:"spot-up",     get:t=>num(t.SYN_Defensive_Spotup_PPP),       fq:t=>num(t.SYN_Defensive_Spotup_POSS_PCT),      fmt:ppp,dir:"low",q:1,fam:"spot_def",sw:"spot-up ppp (def)"},
  {tab:"playtype",side:"def",label:"pnr handler", get:t=>num(t.SYN_Defensive_PRBallHandler_PPP),fq:t=>num(t.SYN_Defensive_PRBallHandler_POSS_PCT),fmt:ppp,dir:"low",q:1,fam:"pnr_def",sw:"pnr ppp (def)"},
  {tab:"playtype",side:"def",label:"isolation",   get:t=>num(t.SYN_Defensive_Isolation_PPP),    fq:t=>num(t.SYN_Defensive_Isolation_POSS_PCT),   fmt:ppp,dir:"low",q:1,fam:"iso_def",sw:"iso ppp (def)"},
+ // rebounding
+ {tab:"rebounding",label:"off reb%",       get:t=>num(t.TEAM_ADVANCED_ORB_PCT),fmt:fx1,dir:"high",q:1,fam:"oreb"},
+ {tab:"rebounding",label:"def reb%",       get:t=>num(t.TEAM_ADVANCED_DRB_PCT),fmt:fx1,dir:"high",q:1,fam:"dreb"},
+ {tab:"rebounding",label:"oreb chance%",   get:t=>num(t.TRK_Rebounding_OREB_CHANCE_PCT),fmt:p0,dir:"high",q:1,fam:"oreb_chance"},
+ {tab:"rebounding",label:"dreb chance%",   get:t=>num(t.TRK_Rebounding_DREB_CHANCE_PCT),fmt:p0,dir:"high",q:1,fam:"dreb_chance"},
+ {tab:"rebounding",label:"contested reb /g",get:t=>num(t.TRK_Rebounding_REB_CONTEST)/games(t),fmt:fx1,dir:"high",q:1,fam:"contested_reb",sw:"contested rebounds"},
+ {tab:"rebounding",label:"2nd chance pts /g",get:t=>num(t.second_chance_points_tm)/games(t),fmt:fx1,dir:"high",q:1,fam:"second_chance",sw:"2nd chance pts"},
+ {tab:"rebounding",label:"opp 2nd ch /g",  get:t=>num(t.second_chance_points_opp)/games(t),fmt:fx1,dir:"low",q:1,fam:"second_chance_def",sw:"opp 2nd chance pts"},
+ {tab:"rebounding",label:"avg reb dist",   get:t=>num(t.TRK_Rebounding_AVG_REB_DIST),fmt:fx1,dir:"high"},
+ // tracking
+ {tab:"tracking",label:"drives /g",        get:t=>num(t.TRK_Drives_DRIVES)/games(t),fmt:fx1,dir:"high"},
+ {tab:"tracking",label:"drive fg%",        get:t=>num(t.TRK_Drives_DRIVE_FG_PCT),fmt:pc3,dir:"high",q:1,fam:"drive_eff"},
+ {tab:"tracking",label:"passes /g",        get:t=>num(t.TRK_Passing_PASSES_MADE)/games(t),fmt:fx1,dir:"high"},
+ {tab:"tracking",label:"ast pts creat /g", get:t=>num(t.TRK_Passing_AST_PTS_CREATED)/games(t),fmt:fx1,dir:"high",q:1,fam:"ast_creation",sw:"assist pts created"},
+ {tab:"tracking",label:"pts / touch",      get:t=>num(t.TRK_Possessions_PTS_PER_TOUCH),fmt:fx2,dir:"high",q:1,fam:"pts_touch"},
+ {tab:"tracking",label:"sec / touch",      get:t=>num(t.TRK_Possessions_AVG_SEC_PER_TOUCH),fmt:fx2,dir:"low"},
+ {tab:"tracking",label:"avg speed",        get:t=>num(t.TRK_SpeedDistance_AVG_SPEED),fmt:fx1,dir:"high"},
+ {tab:"tracking",label:"dist miles /g",    get:t=>num(t.TRK_SpeedDistance_DIST_MILES)/games(t),fmt:fx1,dir:"high"},
+ {tab:"tracking",label:"def rim fg%",      get:t=>num(t.TRK_Defense_DEF_RIM_FG_PCT),fmt:p0,dir:"low",q:1,fam:"rim_protect"},
+ {tab:"tracking",label:"blocks /g",        get:t=>num(t.TRK_Defense_BLK)/games(t),fmt:fx1,dir:"high",q:1,fam:"blocks"},
+ {tab:"tracking",label:"steals /g",        get:t=>num(t.TRK_Defense_STL)/games(t),fmt:fx1,dir:"high",q:1,fam:"steals"},
  // hustle (per game)
  {tab:"hustle",label:"deflections /g",  get:t=>num(t.HUSTLE_DEFLECTIONS)/games(t),  fmt:fx1,dir:"high",q:1,fam:"deflect",sw:"deflections"},
  {tab:"hustle",label:"contested /g",    get:t=>num(t.HUSTLE_CONTESTED_SHOTS)/games(t),fmt:fx1,dir:"high",q:1,fam:"contest",sw:"contested shots"},
@@ -175,7 +196,7 @@ const M=[
  {tab:"hustle",label:"box outs /g",     get:t=>num(t.HUSTLE_BOX_OUTS)/games(t),     fmt:fx1,dir:"high",q:1,fam:"boxout",sw:"box outs"},
  {tab:"hustle",label:"loose balls /g",  get:t=>num(t.HUSTLE_LOOSE_BALLS_RECOVERED)/games(t),fmt:fx1,dir:"high",q:1,fam:"loose",sw:"loose balls"},
 ];
-const TABS=["overview","scoring","shooting","playtype","hustle","form"];
+const TABS=["overview","scoring","shooting","rebounding","playtype","tracking","hustle","form"];
 const CMP=M.filter(m=>m.tab==="overview");
 
 let TEAMS=[], BYCODE={};
@@ -189,7 +210,7 @@ const rtag=r=>r==null?'<span class="mut">#—</span>':'<span class="'+rc(r)+'">#
 
 function bestWorst(t){
   const byFam={};
-  M.filter(m=>m.q).forEach(m=>{
+  M.filter(m=>m.q&&m.tab!=="playtype").forEach(m=>{
     const v=m.get(t), r=rankOf(m.get,m.dir,v); if(r==null)return;
     const cur=byFam[m.fam];
     if(!cur || Math.abs(r-15.5)>Math.abs(cur.r-15.5)) byFam[m.fam]={m,v,r};
@@ -206,7 +227,7 @@ function bestWorst(t){
 function tableStd(rows){
   let h='<div class="ch c4"><span>stat</span><span>value</span><span>avg</span><span>rank</span></div>';
   rows.forEach(m=>{const v=m.get(CUR),r=rankOf(m.get,m.dir,v),a=avg(m.get);
-    h+='<div class="rw c4"><span class="k">'+esc(m.label)+'</span><span class="v">'+m.fmt(v)+'</span><span class="a">'+m.fmt(a)+'</span><span class="rk '+rc(r,!m.q&&m.dir==="")+'">'+(r==null?"—":r)+'</span></div>';
+    h+='<div class="rw c4"><span class="k">'+esc(m.label)+'</span><span class="v">'+m.fmt(v)+'</span><span class="a">'+m.fmt(a)+'</span><span class="rk '+rc(r,!m.q)+'">'+(r==null?"—":r)+'</span></div>';
   });
   return h;
 }
@@ -221,11 +242,8 @@ function tablePlay(side){
 
 function tabContent(tab){
   const t=CUR;
-  if(tab==="overview") return tableStd(M.filter(m=>m.tab==="overview"));
-  if(tab==="scoring")  return tableStd(M.filter(m=>m.tab==="scoring"));
-  if(tab==="shooting") return tableStd(M.filter(m=>m.tab==="shooting"));
-  if(tab==="hustle")   return tableStd(M.filter(m=>m.tab==="hustle"));
   if(tab==="playtype") return '<div class="hd">offense</div>'+tablePlay("off")+'<div class="hd">defense</div>'+tablePlay("def");
+  if(tab!=="form") return tableStd(M.filter(m=>m.tab===tab));
   if(tab==="form"){
     const rk=(k,dir)=>rtag(rankOf(x=>num(x[k]),dir,num(t[k])));
     const kv=(k,v)=>'<div class="kv"><span class="kk">'+k+'</span><span class="vv">'+v+'</span></div>';
