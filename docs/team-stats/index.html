@@ -82,11 +82,12 @@
   .cmp .edges{border:1px solid var(--line);padding:11px 13px}
   .cmp .edblk{margin-bottom:13px} .cmp .edblk:last-child{margin-bottom:0}
   .cmp .edh{color:var(--dim);font-size:11px;letter-spacing:.1em;margin-bottom:5px}
-  .cmp .eln{display:flex;justify-content:space-between;font-size:12.5px;padding:1.5px 0}
-  .cmp .el{color:var(--ink)} .cmp .er{font-variant-numeric:tabular-nums}
+  .cmp .eln{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:1px 0;white-space:nowrap}
+  .cmp .el{color:var(--ink);overflow:hidden;text-overflow:ellipsis} .cmp .er{flex:none;font-variant-numeric:tabular-nums}
   .cmp .cmpch{display:grid;grid-template-columns:116px 1fr 1fr;color:var(--dim);font-size:11px;border-bottom:1px solid var(--line);padding-bottom:3px;margin-bottom:3px}
   .cmp .cmpch span:nth-child(n+2){text-align:center}
-  .cmp .r2{display:grid;grid-template-columns:116px 1fr 1fr;text-align:center;padding:2.5px 0}
+  .cmp .r2{display:grid;grid-template-columns:116px 1fr 1fr;text-align:center;padding:1px 0}
+  .cmp .hd{margin:9px 0 3px} .cmp .cmpch{padding-bottom:2px;margin-bottom:3px}
   .cmp .r2 .k{text-align:left;color:var(--dim)} .cmp .r2 .v{font-variant-numeric:tabular-nums}
   .cmp .r2 .rk{font-size:11px;color:var(--dim)} .cmp .r2 .win{color:var(--good)}
 
@@ -282,11 +283,9 @@ const DESC={
 };
 const CMP_KEYS=new Set([
  "overview|net rating","overview|offense","overview|defense","overview|pace",
- "overview|efg%","overview|turnover%","overview|off reb%","overview|ft rate",
- "overview|opp efg%","overview|forced tov%","overview|def reb%","overview|opp ft rate",
- "shooting|shot quality","shooting|rim fg%","shooting|opp rim fg%",
- "scoring|drive fg%","scoring|catch&shoot efg%","scoring|assist / tov",
- "tracking|def rim fg%","tracking|blocks /g","tracking|steals /g"]);
+ "overview|efg%","overview|opp efg%","overview|turnover%","overview|forced tov%",
+ "overview|off reb%","overview|def reb%","overview|ft rate",
+ "shooting|shot quality","shooting|opp rim fg%","tracking|steals /g"]);
 const CMP=M.filter(m=>CMP_KEYS.has(m.tab+"|"+m.label));
 const QPOOL=M.filter(m=>m.q&&m.tab!=="playtype");
 
@@ -375,17 +374,26 @@ function teamView(t){
 }
 
 const MATCHUPS=[
- {label:"fastbreak",        off:{g:t=>num(t.T_Misc_PTS_FB),d:"high"},           def:{g:t=>num(t.T_Misc_OPP_PTS_FB),d:"low"}},
- {label:"points in paint",  off:{g:t=>num(t.T_Misc_PTS_PAINT),d:"high"},        def:{g:t=>num(t.T_Misc_OPP_PTS_PAINT),d:"low"}},
- {label:"pts off turnovers",off:{g:t=>num(t.T_Misc_PTS_OFF_TOV),d:"high"},      def:{g:t=>num(t.T_Misc_OPP_PTS_OFF_TOV),d:"low"}},
- {label:"second chance",    off:{g:t=>num(t.T_Misc_PTS_2ND_CHANCE),d:"high"},   def:{g:t=>num(t.T_Misc_OPP_PTS_2ND_CHANCE),d:"low"}},
- {label:"three-point",      off:{g:t=>num(t.fg3pct_tm),d:"high"},               def:{g:t=>num(t.fg3pct_opp),d:"low"}},
- {label:"at the rim",       off:{g:t=>num(t.at_rim_accuracy_tm),d:"high"},      def:{g:t=>num(t.at_rim_accuracy_opp),d:"low"}},
- {label:"transition",       off:{g:t=>num(t.SYN_Offensive_Transition_PPP),d:"high"},   def:{g:t=>num(t.SYN_Defensive_Transition_PPP),d:"low"}},
- {label:"spot-up",          off:{g:t=>num(t.SYN_Offensive_Spotup_PPP),d:"high"},       def:{g:t=>num(t.SYN_Defensive_Spotup_PPP),d:"low"}},
- {label:"pick & roll",      off:{g:t=>num(t.SYN_Offensive_PRBallHandler_PPP),d:"high"},def:{g:t=>num(t.SYN_Defensive_PRBallHandler_PPP),d:"low"}},
- {label:"isolation",        off:{g:t=>num(t.SYN_Offensive_Isolation_PPP),d:"high"},    def:{g:t=>num(t.SYN_Defensive_Isolation_PPP),d:"low"}},
- {label:"offensive glass",  off:{g:t=>num(t.TEAM_ADVANCED_ORB_PCT),d:"high"},   def:{g:t=>num(t.TEAM_ADVANCED_DRB_PCT),d:"high"}},
+ {label:"fastbreak",    off:{g:t=>num(t.T_Misc_PTS_FB),d:"high"},        def:{g:t=>num(t.T_Misc_OPP_PTS_FB),d:"low"}},
+ {label:"paint",        off:{g:t=>num(t.T_Misc_PTS_PAINT),d:"high"},     def:{g:t=>num(t.T_Misc_OPP_PTS_PAINT),d:"low"}},
+ {label:"off turnovers",off:{g:t=>num(t.T_Misc_PTS_OFF_TOV),d:"high"},   def:{g:t=>num(t.T_Misc_OPP_PTS_OFF_TOV),d:"low"}},
+ {label:"2nd chance",   off:{g:t=>num(t.T_Misc_PTS_2ND_CHANCE),d:"high"},def:{g:t=>num(t.T_Misc_OPP_PTS_2ND_CHANCE),d:"low"}},
+ {label:"three-point",  off:{g:t=>num(t.fg3pct_tm),d:"high"},            def:{g:t=>num(t.fg3pct_opp),d:"low"}},
+ {label:"at the rim",   off:{g:t=>num(t.at_rim_accuracy_tm),d:"high"},   def:{g:t=>num(t.at_rim_accuracy_opp),d:"low"}},
+ {label:"free throws",  off:{g:t=>num(t.TEAM_ADVANCED_FT_RATE),d:"high"},def:{g:t=>num(t.TEAM_ADVANCED_OPP_FT_RATE),d:"low"}},
+ {label:"ball security",off:{g:t=>num(t.TEAM_ADVANCED_TOV_PCT),d:"low"}, def:{g:t=>num(t.TEAM_ADVANCED_OPP_TOV_PCT),d:"high"}},
+ {label:"off. glass",   off:{g:t=>num(t.TEAM_ADVANCED_ORB_PCT),d:"high"},def:{g:t=>num(t.TEAM_ADVANCED_DRB_PCT),d:"high"}},
+ {label:"catch & shoot",off:{g:t=>num(t.TRK_CatchShoot_CATCH_SHOOT_EFG_PCT),d:"high"},def:{g:t=>num(t.SHOTDASH_opponent_General_Catch_and_Shoot_EFG_PCT),d:"low"}},
+ {label:"pull-up",      off:{g:t=>num(t.TRK_PullUpShot_PULL_UP_EFG_PCT),d:"high"},    def:{g:t=>num(t.SHOTDASH_opponent_General_Pullups_EFG_PCT),d:"low"}},
+ {label:"transition",   off:{g:t=>num(t.SYN_Offensive_Transition_PPP),d:"high"},  def:{g:t=>num(t.SYN_Defensive_Transition_PPP),d:"low"}},
+ {label:"spot-up",      off:{g:t=>num(t.SYN_Offensive_Spotup_PPP),d:"high"},      def:{g:t=>num(t.SYN_Defensive_Spotup_PPP),d:"low"}},
+ {label:"pick & roll",  off:{g:t=>num(t.SYN_Offensive_PRBallHandler_PPP),d:"high"},def:{g:t=>num(t.SYN_Defensive_PRBallHandler_PPP),d:"low"}},
+ {label:"roll man",     off:{g:t=>num(t.SYN_Offensive_PRRollMan_PPP),d:"high"},   def:{g:t=>num(t.SYN_Defensive_PRRollMan_PPP),d:"low"}},
+ {label:"isolation",    off:{g:t=>num(t.SYN_Offensive_Isolation_PPP),d:"high"},   def:{g:t=>num(t.SYN_Defensive_Isolation_PPP),d:"low"}},
+ {label:"post-up",      off:{g:t=>num(t.SYN_Offensive_Postup_PPP),d:"high"},      def:{g:t=>num(t.SYN_Defensive_Postup_PPP),d:"low"}},
+ {label:"cut",          off:{g:t=>num(t.SYN_Offensive_Cut_PPP),d:"high"},         def:{g:t=>num(t.SYN_Defensive_Cut_PPP),d:"low"}},
+ {label:"handoff",      off:{g:t=>num(t.SYN_Offensive_Handoff_PPP),d:"high"},     def:{g:t=>num(t.SYN_Defensive_Handoff_PPP),d:"low"}},
+ {label:"off-screen",   off:{g:t=>num(t.SYN_Offensive_OffScreen_PPP),d:"high"},   def:{g:t=>num(t.SYN_Defensive_OffScreen_PPP),d:"low"}},
 ];
 // dimensions where `att` offense can exploit `dfn` defense (att ranks well on offense, dfn ranks poorly at stopping it)
 function matchups(att,dfn){
