@@ -73,10 +73,17 @@
   .kv{display:grid;grid-template-columns:120px 1fr;gap:1px 10px;padding:2px 0}
   .kv .kk{color:var(--dim)} .kv .vv .ink{color:var(--ink)}
 
-  .cmp .heads{display:grid;grid-template-columns:120px 1fr 1fr;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:6px}
-  .cmp .tm{display:flex;align-items:center;gap:8px;justify-content:center;color:var(--ink)}
-  .cmp .tm .logobox{width:26px;height:26px} .cmp .tm .logobox.noimg::after{font-size:10px}
-  .cmp .r2{display:grid;grid-template-columns:120px 1fr 1fr;text-align:center;padding:2.5px 0}
+  .cmp .mh{display:grid;grid-template-columns:116px 1fr 1fr;gap:10px;align-items:center;margin-bottom:12px}
+  .cmp .cmhead{display:flex;gap:8px;align-items:center;justify-content:center;color:var(--ink)}
+  .cmp .cmhead .logobox{width:34px;height:34px} .cmp .cmhead .logobox.noimg::after{font-size:11px}
+  .cmp .cmn{font-weight:600;line-height:1.2} .cmp .cmr{color:var(--dim);font-size:12px}
+  .cmp .edges{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:11px 0;margin-bottom:11px}
+  .cmp .edh{color:var(--dim);font-size:11px;letter-spacing:.1em;margin-bottom:5px}
+  .cmp .eln{display:flex;justify-content:space-between;font-size:12.5px;padding:1.5px 0}
+  .cmp .el{color:var(--ink)} .cmp .er{font-variant-numeric:tabular-nums}
+  .cmp .cmpch{display:grid;grid-template-columns:116px 1fr 1fr;color:var(--dim);font-size:11px;border-bottom:1px solid var(--line);padding-bottom:3px;margin-bottom:3px}
+  .cmp .cmpch span:nth-child(n+2){text-align:center}
+  .cmp .r2{display:grid;grid-template-columns:116px 1fr 1fr;text-align:center;padding:2.5px 0}
   .cmp .r2 .k{text-align:left;color:var(--dim)} .cmp .r2 .v{font-variant-numeric:tabular-nums}
   .cmp .r2 .rk{font-size:11px;color:var(--dim)} .cmp .r2 .win{color:var(--good)}
 
@@ -145,6 +152,13 @@ const M=[
  {tab:"scoring",label:"% pts from ft", get:t=>num(t.T_Scoring_PCT_PTS_FT),     fmt:p0,dir:"high"},
  {tab:"scoring",label:"% fgm assisted",get:t=>num(t.T_Scoring_PCT_AST_FGM),    fmt:p0,dir:"high"},
  {tab:"scoring",label:"assist / tov",  get:t=>num(t.T_Advanced_AST_TO),        fmt:fx2,dir:"high",q:1,fam:"playmaking",sw:"assist/turnover"},
+ {tab:"scoring",label:"% pts from drives",get:t=>num(t.TRK_Drives_DRIVE_PTS_PCT),fmt:p0,dir:"high"},
+ {tab:"scoring",label:"drive fg%",        get:t=>num(t.TRK_Drives_DRIVE_FG_PCT),fmt:pc3,dir:"high",q:1,fam:"drive_eff"},
+ {tab:"scoring",label:"catch&shoot efg%", get:t=>num(t.TRK_CatchShoot_CATCH_SHOOT_EFG_PCT),fmt:pc3,dir:"high",q:1,fam:"cs_eff"},
+ {tab:"scoring",label:"pull-up efg%",     get:t=>num(t.TRK_PullUpShot_PULL_UP_EFG_PCT),fmt:pc3,dir:"high",q:1,fam:"pu_eff"},
+ {tab:"scoring",label:"paint touches /g", get:t=>num(t.TRK_Possessions_PAINT_TOUCHES)/games(t),fmt:fx1,dir:"high"},
+ {tab:"scoring",label:"post touches /g",  get:t=>num(t.TRK_Possessions_POST_TOUCHES)/games(t),fmt:fx1,dir:"high"},
+ {tab:"scoring",label:"assisted 3s%",     get:t=>num(t.assisted3s_pct_tm),fmt:p0,dir:"high"},
  // shooting
  {tab:"shooting",label:"rim rate",     get:t=>num(t.at_rim_frequency_tm),fmt:p0,dir:"high"},
  {tab:"shooting",label:"midrange rate",get:t=>sum(t,["short_mid_range_frequency_tm","long_mid_range_frequency_tm"]),fmt:p0,dir:"low"},
@@ -176,15 +190,24 @@ const M=[
  {tab:"rebounding",label:"2nd chance pts /g",get:t=>num(t.second_chance_points_tm)/games(t),fmt:fx1,dir:"high",q:1,fam:"second_chance",sw:"2nd chance pts"},
  {tab:"rebounding",label:"opp 2nd ch /g",  get:t=>num(t.second_chance_points_opp)/games(t),fmt:fx1,dir:"low",q:1,fam:"second_chance_def",sw:"opp 2nd chance pts"},
  {tab:"rebounding",label:"avg reb dist",   get:t=>num(t.TRK_Rebounding_AVG_REB_DIST),fmt:fx1,dir:"high"},
- // tracking
- {tab:"tracking",label:"drives /g",        get:t=>num(t.TRK_Drives_DRIVES)/games(t),fmt:fx1,dir:"high"},
- {tab:"tracking",label:"drive fg%",        get:t=>num(t.TRK_Drives_DRIVE_FG_PCT),fmt:pc3,dir:"high",q:1,fam:"drive_eff"},
+ // pace / tempo (mostly pbpstats seconds-per-possession)
+ {tab:"pace",label:"pace",             get:t=>num(t.TEAM_ADVANCED_PACE),fmt:fx1,dir:"high"},
+ {tab:"pace",label:"possessions /g",   get:t=>num(t.off_poss_tm)/games(t),fmt:fx1,dir:"high"},
+ {tab:"pace",label:"sec / poss off",   get:t=>num(t.seconds_per_poss_off_tm),fmt:fx1,dir:"low"},
+ {tab:"pace",label:"sec / poss def",   get:t=>num(t.seconds_per_poss_def_tm),fmt:fx1,dir:"low"},
+ {tab:"pace",label:"sec/poss ex oreb", get:t=>num(t.seconds_excluding_o_rebs_per_poss_off_tm),fmt:fx1,dir:"low"},
+ {tab:"pace",label:"transition freq",  get:t=>num(t.SYN_Offensive_Transition_POSS_PCT),fmt:p0,dir:"high"},
+ {tab:"pace",label:"opp trans freq",   get:t=>num(t.SYN_Defensive_Transition_POSS_PCT),fmt:p0,dir:"low"},
+ {tab:"pace",label:"avg speed off",    get:t=>num(t.TRK_SpeedDistance_AVG_SPEED_OFF),fmt:fx1,dir:"high"},
+ {tab:"pace",label:"avg speed def",    get:t=>num(t.TRK_SpeedDistance_AVG_SPEED_DEF),fmt:fx1,dir:"high"},
+ {tab:"pace",label:"dist miles /g",    get:t=>num(t.TRK_SpeedDistance_DIST_MILES)/games(t),fmt:fx1,dir:"high"},
+ // tracking (passing + defensive tracking)
  {tab:"tracking",label:"passes /g",        get:t=>num(t.TRK_Passing_PASSES_MADE)/games(t),fmt:fx1,dir:"high"},
+ {tab:"tracking",label:"potential ast /g", get:t=>num(t.TRK_Passing_POTENTIAL_AST)/games(t),fmt:fx1,dir:"high"},
+ {tab:"tracking",label:"secondary ast /g", get:t=>num(t.TRK_Passing_SECONDARY_AST)/games(t),fmt:fx1,dir:"high"},
  {tab:"tracking",label:"ast pts creat /g", get:t=>num(t.TRK_Passing_AST_PTS_CREATED)/games(t),fmt:fx1,dir:"high",q:1,fam:"ast_creation",sw:"assist pts created"},
+ {tab:"tracking",label:"touches /g",       get:t=>num(t.TRK_Possessions_TOUCHES)/games(t),fmt:fx1,dir:"high"},
  {tab:"tracking",label:"pts / touch",      get:t=>num(t.TRK_Possessions_PTS_PER_TOUCH),fmt:fx2,dir:"high",q:1,fam:"pts_touch"},
- {tab:"tracking",label:"sec / touch",      get:t=>num(t.TRK_Possessions_AVG_SEC_PER_TOUCH),fmt:fx2,dir:"low"},
- {tab:"tracking",label:"avg speed",        get:t=>num(t.TRK_SpeedDistance_AVG_SPEED),fmt:fx1,dir:"high"},
- {tab:"tracking",label:"dist miles /g",    get:t=>num(t.TRK_SpeedDistance_DIST_MILES)/games(t),fmt:fx1,dir:"high"},
  {tab:"tracking",label:"def rim fg%",      get:t=>num(t.TRK_Defense_DEF_RIM_FG_PCT),fmt:p0,dir:"low",q:1,fam:"rim_protect"},
  {tab:"tracking",label:"blocks /g",        get:t=>num(t.TRK_Defense_BLK)/games(t),fmt:fx1,dir:"high",q:1,fam:"blocks"},
  {tab:"tracking",label:"steals /g",        get:t=>num(t.TRK_Defense_STL)/games(t),fmt:fx1,dir:"high",q:1,fam:"steals"},
@@ -196,8 +219,16 @@ const M=[
  {tab:"hustle",label:"box outs /g",     get:t=>num(t.HUSTLE_BOX_OUTS)/games(t),     fmt:fx1,dir:"high",q:1,fam:"boxout",sw:"box outs"},
  {tab:"hustle",label:"loose balls /g",  get:t=>num(t.HUSTLE_LOOSE_BALLS_RECOVERED)/games(t),fmt:fx1,dir:"high",q:1,fam:"loose",sw:"loose balls"},
 ];
-const TABS=["overview","scoring","shooting","rebounding","playtype","tracking","hustle","form"];
-const CMP=M.filter(m=>m.tab==="overview");
+const TABS=["overview","scoring","shooting","rebounding","pace","playtype","tracking","hustle","form"];
+const CMP_KEYS=new Set([
+ "overview|net rating","overview|offense","overview|defense","overview|pace",
+ "overview|efg%","overview|turnover%","overview|off reb%","overview|ft rate",
+ "overview|opp efg%","overview|forced tov%","overview|def reb%","overview|opp ft rate",
+ "shooting|shot quality","shooting|rim fg%","shooting|opp rim fg%",
+ "scoring|drive fg%","scoring|catch&shoot efg%","scoring|assist / tov",
+ "tracking|def rim fg%","tracking|blocks /g","tracking|steals /g"]);
+const CMP=M.filter(m=>CMP_KEYS.has(m.tab+"|"+m.label));
+const QPOOL=M.filter(m=>m.q&&m.tab!=="playtype");
 
 let TEAMS=[], BYCODE={};
 const series=g=>TEAMS.map(g).filter(isFinite);
@@ -283,11 +314,33 @@ function teamView(t){
   return h;
 }
 
+function edges(a,b){
+  const byFam={};
+  QPOOL.forEach(m=>{const ra=rankOf(m.get,m.dir,m.get(a)),rb=rankOf(m.get,m.dir,m.get(b));
+    if(ra==null||rb==null)return;
+    const gap=Math.abs(ra-rb),win=ra<rb?"a":rb<ra?"b":null;
+    const cur=byFam[m.fam]; if(!cur||gap>cur.gap) byFam[m.fam]={m,ra,rb,gap,win};});
+  const reps=Object.values(byFam);
+  return {A:reps.filter(x=>x.win==="a"&&x.gap>0).sort((p,q)=>q.gap-p.gap).slice(0,5),
+          B:reps.filter(x=>x.win==="b"&&x.gap>0).sort((p,q)=>q.gap-p.gap).slice(0,5)};
+}
 function compareView(a,b){
-  const wrap=t=>'<span class="tm">'+logoHTML(t.__code)+esc((t.__name||"").split(" ").slice(-1)[0].toLowerCase())+'</span>';
-  let h='<div class="win cmp"><div class="tb"><span class="fn">compare</span><span>'+esc(a.__code.toLowerCase())+' vs '+esc(b.__code.toLowerCase())+'</span></div><div class="bd">';
-  h+='<div class="heads"><span></span>'+wrap(a)+wrap(b)+'</div>';
-  CMP.forEach(m=>{const va=m.get(a),vb=m.get(b),ra=rankOf(m.get,m.dir,va),rb=rankOf(m.get,m.dir,vb);
+  const head=t=>'<div class="cmhead">'+logoHTML(t.__code)+'<div><div class="cmn">'+esc(t.__name)+'</div><div class="cmr">'+esc(t.W)+'-'+esc(t.L)+'</div></div></div>';
+  const ca=esc(a.__code.toLowerCase()), cb=esc(b.__code.toLowerCase());
+  const {A,B}=edges(a,b);
+  const eln=(x,side)=>'<div class="eln"><span class="el">'+esc(x.m.sw||x.m.label)+'</span><span class="er">'
+    +(side==="a"?'<span class="g">#'+x.ra+'</span> <span class="mut">#'+x.rb+'</span>'
+               :'<span class="g">#'+x.rb+'</span> <span class="mut">#'+x.ra+'</span>')+'</span></div>';
+  let h='<div class="win cmp"><div class="tb"><span class="fn">compare</span><span>'+ca+' vs '+cb+'</span></div><div class="bd">';
+  h+='<div class="mh"><span></span>'+head(a)+head(b)+'</div>';
+  h+='<div class="edges"><div><div class="edh">'+ca+'’s edges</div>'
+    +(A.length?A.map(x=>eln(x,"a")).join(""):'<div class="eln mut">even matchup</div>')
+    +'</div><div><div class="edh">'+cb+'’s edges</div>'
+    +(B.length?B.map(x=>eln(x,"b")).join(""):'<div class="eln mut">even matchup</div>')+'</div></div>';
+  h+='<div class="cmpch"><span>stat</span><span>'+ca+'</span><span>'+cb+'</span></div>';
+  let last=null;
+  CMP.forEach(m=>{ if(m.tab!==last){h+='<div class="hd">'+esc(m.tab)+'</div>';last=m.tab;}
+    const va=m.get(a),vb=m.get(b),ra=rankOf(m.get,m.dir,va),rb=rankOf(m.get,m.dir,vb);
     const aw=ra!=null&&rb!=null&&ra<rb, bw=ra!=null&&rb!=null&&rb<ra;
     h+='<div class="r2"><span class="k">'+esc(m.label)+'</span><span class="v '+(aw?"win":"")+'">'+m.fmt(va)+' <span class="rk">#'+(ra==null?"—":ra)+'</span></span><span class="v '+(bw?"win":"")+'">'+m.fmt(vb)+' <span class="rk">#'+(rb==null?"—":rb)+'</span></span></div>';
   });
