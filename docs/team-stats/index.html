@@ -9,12 +9,12 @@
 <style>
   :root{
     --bg:#0b0b0c; --win:#101012; --ink:#dcdcdc; --dim:#6f6f72; --line:#242427;
-    --good:#86b89a; --bad:#c48a8a;
+    --good:#86b89a; --bad:#c48a8a; --hover:rgba(255,255,255,.035);
     --font:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
   }
   html[data-theme="light"]{
     --bg:#eae7df; --win:#f6f4ee; --ink:#242019; --dim:#938d7f; --line:#d6d0c2;
-    --good:#2e7d4f; --bad:#a94b44;
+    --good:#2e7d4f; --bad:#a94b44; --hover:rgba(0,0,0,.04);
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);padding:20px 18px 48px;
@@ -77,7 +77,10 @@
   .cmp .cmhead{display:flex;gap:8px;align-items:center;justify-content:center;color:var(--ink)}
   .cmp .cmhead .logobox{width:34px;height:34px} .cmp .cmhead .logobox.noimg::after{font-size:11px}
   .cmp .cmn{font-weight:600;line-height:1.2} .cmp .cmr{color:var(--dim);font-size:12px}
-  .cmp .edges{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:11px 0;margin-bottom:11px}
+  .cmp .explain{color:var(--dim);font-size:12px;margin-bottom:13px;border-top:1px solid var(--line);padding-top:10px}
+  .cmp .cmpgrid{display:grid;grid-template-columns:1fr 272px;gap:26px;align-items:start}
+  .cmp .edges{border:1px solid var(--line);padding:11px 13px}
+  .cmp .edblk{margin-bottom:13px} .cmp .edblk:last-child{margin-bottom:0}
   .cmp .edh{color:var(--dim);font-size:11px;letter-spacing:.1em;margin-bottom:5px}
   .cmp .eln{display:flex;justify-content:space-between;font-size:12.5px;padding:1.5px 0}
   .cmp .el{color:var(--ink)} .cmp .er{font-variant-numeric:tabular-nums}
@@ -91,6 +94,18 @@
   .foot button{background:none;border:0;color:var(--dim);font:inherit;cursor:pointer;padding:0}
   .foot button:hover{color:var(--ink)}
   .err{border:1px solid var(--line);padding:16px;color:var(--dim)} .err b{color:var(--ink)}
+  body.cmp-mode .shell{max-width:840px}
+  @media(max-width:720px){ body.cmp-mode .shell{max-width:560px}
+    .cmp .cmpgrid{grid-template-columns:1fr}
+    .cmp .edges{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+    .cmp .edblk{margin-bottom:0} }
+  .rw:hover,.kv:hover,.cmp .r2:hover{background:var(--hover)}
+  .tip{cursor:help;border-bottom:1px dotted transparent}
+  .tip:hover{border-bottom-color:var(--line)}
+  .k{position:relative}
+  .tip[data-d]:hover::after{content:attr(data-d);position:absolute;left:0;top:calc(100% + 5px);z-index:30;
+    width:214px;white-space:normal;background:var(--win);border:1px solid var(--line);color:var(--ink);
+    padding:7px 9px;font-size:11.5px;line-height:1.45;letter-spacing:0;text-transform:none;box-shadow:3px 3px 0 var(--line)}
 </style>
 </head>
 <body>
@@ -123,6 +138,7 @@ const p0 =v=>isFinite(v)?Math.round(v*100)+"%":"—";
 const ppp=v=>isFinite(v)?v.toFixed(2):"—";
 const ord=n=>{const s=["th","st","nd","rd"],x=n%100;return n+(s[(x-20)%10]||s[x]||s[0]);};
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const kcell=l=>{const d=DESC[l];return '<span class="k'+(d?' tip':'')+'"'+(d?' data-d="'+esc(d)+'"':'')+'>'+esc(l)+'</span>';};
 const games=t=>{const g=num(t.TEAM_TOTALS_G);return isFinite(g)?g:(num(t.W)+num(t.L));};
 const sum=(t,ks)=>ks.reduce((a,k)=>a+num(t[k]),0);
 
@@ -220,6 +236,50 @@ const M=[
  {tab:"hustle",label:"loose balls /g",  get:t=>num(t.HUSTLE_LOOSE_BALLS_RECOVERED)/games(t),fmt:fx1,dir:"high",q:1,fam:"loose",sw:"loose balls"},
 ];
 const TABS=["overview","scoring","shooting","rebounding","pace","playtype","tracking","hustle","form"];
+const DESC={
+ "net rating":"point differential per 100 possessions","offense":"points scored per 100 possessions",
+ "defense":"points allowed per 100 possessions (lower is better)","srs":"point margin adjusted for strength of schedule",
+ "pace":"possessions per 48 minutes","efg%":"field-goal % adjusting for the extra value of a three",
+ "turnover%":"turnovers per 100 plays (lower is better)","off reb%":"share of available offensive rebounds grabbed",
+ "ft rate":"free throws made per field-goal attempt","opp efg%":"opponent effective field-goal % (lower is better)",
+ "forced tov%":"turnovers forced per 100 opponent plays","def reb%":"share of available defensive rebounds grabbed",
+ "opp ft rate":"opponent free throws per field-goal attempt (lower is better)",
+ "% pts paint":"share of points scored in the paint","% pts midrange":"share of points from midrange twos",
+ "% pts from 3":"share of points from threes","% pts fastbreak":"share of points on the fast break",
+ "% pts off tov":"share of points off opponent turnovers","% pts from ft":"share of points from the free-throw line",
+ "% fgm assisted":"share of made field goals that were assisted","assist / tov":"assists per turnover",
+ "% pts from drives":"share of points created on drives","drive fg%":"field-goal % on drives",
+ "catch&shoot efg%":"effective field-goal % on catch-and-shoot jumpers","pull-up efg%":"effective field-goal % on pull-up jumpers",
+ "paint touches /g":"touches in the paint per game","post touches /g":"post-up touches per game",
+ "assisted 3s%":"share of made threes that were assisted",
+ "rim rate":"share of shots taken at the rim","midrange rate":"share of shots from midrange",
+ "three rate":"share of shots from three","rim fg%":"field-goal % at the rim","three fg%":"three-point field-goal %",
+ "shot quality":"expected value of shots taken (pbpstats shot-quality model)",
+ "opp rim rate":"share of opponent shots at the rim allowed (lower is better)",
+ "opp rim fg%":"opponent field-goal % at the rim (lower is better)",
+ "opp three rate":"share of opponent shots from three allowed (lower is better)",
+ "opp shot qual":"expected value of shots allowed (lower is better)",
+ "oreb chance%":"offensive rebounds grabbed per rebounding chance","dreb chance%":"defensive rebounds grabbed per rebounding chance",
+ "contested reb /g":"contested rebounds per game","2nd chance pts /g":"second-chance points per game",
+ "opp 2nd ch /g":"second-chance points allowed per game (lower is better)","avg reb dist":"average distance (ft) of the team's rebounds",
+ "possessions /g":"offensive possessions per game","sec / poss off":"average seconds per offensive possession (lower is faster)",
+ "sec / poss def":"average seconds per possession faced on defense","sec/poss ex oreb":"seconds per offensive possession, excluding offensive rebounds",
+ "transition freq":"share of offensive possessions in transition","opp trans freq":"share of opponent possessions in transition allowed",
+ "avg speed off":"average player speed on offense (mph)","avg speed def":"average player speed on defense (mph)",
+ "dist miles /g":"miles traveled per game",
+ "transition":"points per possession on this play type (freq = share of possessions)",
+ "spot-up":"points per possession on this play type (freq = share of possessions)",
+ "pnr handler":"pick-and-roll ball-handler points per possession (freq = share)",
+ "isolation":"isolation points per possession (freq = share of possessions)",
+ "post-up":"post-up points per possession (freq = share of possessions)",
+ "cut":"cut points per possession (freq = share of possessions)",
+ "passes /g":"passes made per game","potential ast /g":"passes that could have become assists, per game",
+ "secondary ast /g":"hockey assists (pass to the assister) per game","ast pts creat /g":"points created by assists per game",
+ "touches /g":"total touches per game","pts / touch":"points produced per touch",
+ "def rim fg%":"opponent field-goal % at the rim when defended (lower is better)","blocks /g":"blocks per game","steals /g":"steals per game",
+ "deflections /g":"deflections per game","contested /g":"contested shots per game","charges /g":"charges drawn per game",
+ "screen ast /g":"screen assists per game","box outs /g":"box-outs per game","loose balls /g":"loose balls recovered per game"
+};
 const CMP_KEYS=new Set([
  "overview|net rating","overview|offense","overview|defense","overview|pace",
  "overview|efg%","overview|turnover%","overview|off reb%","overview|ft rate",
@@ -258,7 +318,7 @@ function bestWorst(t){
 function tableStd(rows){
   let h='<div class="ch c4"><span>stat</span><span>value</span><span>avg</span><span>rank</span></div>';
   rows.forEach(m=>{const v=m.get(CUR),r=rankOf(m.get,m.dir,v),a=avg(m.get);
-    h+='<div class="rw c4"><span class="k">'+esc(m.label)+'</span><span class="v">'+m.fmt(v)+'</span><span class="a">'+m.fmt(a)+'</span><span class="rk '+rc(r,!m.q)+'">'+(r==null?"—":r)+'</span></div>';
+    h+='<div class="rw c4">'+kcell(m.label)+'<span class="v">'+m.fmt(v)+'</span><span class="a">'+m.fmt(a)+'</span><span class="rk '+rc(r,!m.q)+'">'+(r==null?"—":r)+'</span></div>';
   });
   return h;
 }
@@ -266,7 +326,7 @@ function tablePlay(side){
   const rows=M.filter(m=>m.tab==="playtype"&&m.side===side);
   let h='<div class="ch c5"><span>type</span><span>freq</span><span>ppp</span><span>lg ppp</span><span>rank</span></div>';
   rows.forEach(m=>{const v=m.get(CUR),r=rankOf(m.get,m.dir,v),a=avg(m.get),fq=m.fq(CUR);
-    h+='<div class="rw c5"><span class="k">'+esc(m.label)+'</span><span class="fq">'+p0(fq)+'</span><span class="v">'+ppp(v)+'</span><span class="a">'+ppp(a)+'</span><span class="rk '+rc(r)+'">'+(r==null?"—":r)+'</span></div>';
+    h+='<div class="rw c5">'+kcell(m.label)+'<span class="fq">'+p0(fq)+'</span><span class="v">'+ppp(v)+'</span><span class="a">'+ppp(a)+'</span><span class="rk '+rc(r)+'">'+(r==null?"—":r)+'</span></div>';
   });
   return h;
 }
@@ -314,36 +374,44 @@ function teamView(t){
   return h;
 }
 
-function edges(a,b){
-  const byFam={};
-  QPOOL.forEach(m=>{const ra=rankOf(m.get,m.dir,m.get(a)),rb=rankOf(m.get,m.dir,m.get(b));
-    if(ra==null||rb==null)return;
-    const gap=Math.abs(ra-rb),win=ra<rb?"a":rb<ra?"b":null;
-    const cur=byFam[m.fam]; if(!cur||gap>cur.gap) byFam[m.fam]={m,ra,rb,gap,win};});
-  const reps=Object.values(byFam);
-  return {A:reps.filter(x=>x.win==="a"&&x.gap>0).sort((p,q)=>q.gap-p.gap).slice(0,5),
-          B:reps.filter(x=>x.win==="b"&&x.gap>0).sort((p,q)=>q.gap-p.gap).slice(0,5)};
+const MATCHUPS=[
+ {label:"fastbreak",        off:{g:t=>num(t.T_Misc_PTS_FB),d:"high"},           def:{g:t=>num(t.T_Misc_OPP_PTS_FB),d:"low"}},
+ {label:"points in paint",  off:{g:t=>num(t.T_Misc_PTS_PAINT),d:"high"},        def:{g:t=>num(t.T_Misc_OPP_PTS_PAINT),d:"low"}},
+ {label:"pts off turnovers",off:{g:t=>num(t.T_Misc_PTS_OFF_TOV),d:"high"},      def:{g:t=>num(t.T_Misc_OPP_PTS_OFF_TOV),d:"low"}},
+ {label:"second chance",    off:{g:t=>num(t.T_Misc_PTS_2ND_CHANCE),d:"high"},   def:{g:t=>num(t.T_Misc_OPP_PTS_2ND_CHANCE),d:"low"}},
+ {label:"three-point",      off:{g:t=>num(t.fg3pct_tm),d:"high"},               def:{g:t=>num(t.fg3pct_opp),d:"low"}},
+ {label:"at the rim",       off:{g:t=>num(t.at_rim_accuracy_tm),d:"high"},      def:{g:t=>num(t.at_rim_accuracy_opp),d:"low"}},
+ {label:"transition",       off:{g:t=>num(t.SYN_Offensive_Transition_PPP),d:"high"},   def:{g:t=>num(t.SYN_Defensive_Transition_PPP),d:"low"}},
+ {label:"spot-up",          off:{g:t=>num(t.SYN_Offensive_Spotup_PPP),d:"high"},       def:{g:t=>num(t.SYN_Defensive_Spotup_PPP),d:"low"}},
+ {label:"pick & roll",      off:{g:t=>num(t.SYN_Offensive_PRBallHandler_PPP),d:"high"},def:{g:t=>num(t.SYN_Defensive_PRBallHandler_PPP),d:"low"}},
+ {label:"isolation",        off:{g:t=>num(t.SYN_Offensive_Isolation_PPP),d:"high"},    def:{g:t=>num(t.SYN_Defensive_Isolation_PPP),d:"low"}},
+ {label:"offensive glass",  off:{g:t=>num(t.TEAM_ADVANCED_ORB_PCT),d:"high"},   def:{g:t=>num(t.TEAM_ADVANCED_DRB_PCT),d:"high"}},
+];
+// dimensions where `att` offense can exploit `dfn` defense (att ranks well on offense, dfn ranks poorly at stopping it)
+function matchups(att,dfn){
+  return MATCHUPS.map(x=>{
+    const oR=rankOf(x.off.g,x.off.d,x.off.g(att));  // attacker offense rank: 1 = best
+    const dR=rankOf(x.def.g,x.def.d,x.def.g(dfn));  // defender defense rank: 1 = best, 30 = most vulnerable
+    return (oR==null||dR==null) ? null : {label:x.label,oR,dR,score:(31-oR)+dR};
+  }).filter(x=>x&&x.oR<=16&&x.dR>=15).sort((p,q)=>q.score-p.score).slice(0,5);
 }
 function compareView(a,b){
   const head=t=>'<div class="cmhead">'+logoHTML(t.__code)+'<div><div class="cmn">'+esc(t.__name)+'</div><div class="cmr">'+esc(t.W)+'-'+esc(t.L)+'</div></div></div>';
   const ca=esc(a.__code.toLowerCase()), cb=esc(b.__code.toLowerCase());
-  const {A,B}=edges(a,b);
-  const eln=(x,side)=>'<div class="eln"><span class="el">'+esc(x.m.sw||x.m.label)+'</span><span class="er">'
-    +(side==="a"?'<span class="g">#'+x.ra+'</span> <span class="mut">#'+x.rb+'</span>'
-               :'<span class="g">#'+x.rb+'</span> <span class="mut">#'+x.ra+'</span>')+'</span></div>';
+  const mln=x=>'<div class="eln"><span class="el">'+esc(x.label)+'</span><span class="er"><span class="g">#'+x.oR+'</span> <span class="mut">off</span> · <span class="b">#'+x.dR+'</span> <span class="mut">def</span></span></div>';
+  const blk=(code,list)=>'<div class="edblk"><div class="edh">'+code+' attacking</div>'
+    +(list.length?list.map(mln).join(""):'<div class="eln mut">no clear edge</div>')+'</div>';
   let h='<div class="win cmp"><div class="tb"><span class="fn">compare</span><span>'+ca+' vs '+cb+'</span></div><div class="bd">';
   h+='<div class="mh"><span></span>'+head(a)+head(b)+'</div>';
-  h+='<div class="edges"><div><div class="edh">'+ca+'’s edges</div>'
-    +(A.length?A.map(x=>eln(x,"a")).join(""):'<div class="eln mut">even matchup</div>')
-    +'</div><div><div class="edh">'+cb+'’s edges</div>'
-    +(B.length?B.map(x=>eln(x,"b")).join(""):'<div class="eln mut">even matchup</div>')+'</div></div>';
-  h+='<div class="cmpch"><span>stat</span><span>'+ca+'</span><span>'+cb+'</span></div>';
+  h+='<div class="explain">matchups pair one team’s offense against where the other is weak defensively (its offense rank vs the opponent’s rank at defending that), and the table lists every stat with both teams’ value and league rank, better side in green.</div>';
+  h+='<div class="cmpgrid"><div class="cmptable"><div class="cmpch"><span>stat</span><span>'+ca+'</span><span>'+cb+'</span></div>';
   let last=null;
   CMP.forEach(m=>{ if(m.tab!==last){h+='<div class="hd">'+esc(m.tab)+'</div>';last=m.tab;}
     const va=m.get(a),vb=m.get(b),ra=rankOf(m.get,m.dir,va),rb=rankOf(m.get,m.dir,vb);
     const aw=ra!=null&&rb!=null&&ra<rb, bw=ra!=null&&rb!=null&&rb<ra;
-    h+='<div class="r2"><span class="k">'+esc(m.label)+'</span><span class="v '+(aw?"win":"")+'">'+m.fmt(va)+' <span class="rk">#'+(ra==null?"—":ra)+'</span></span><span class="v '+(bw?"win":"")+'">'+m.fmt(vb)+' <span class="rk">#'+(rb==null?"—":rb)+'</span></span></div>';
+    h+='<div class="r2">'+kcell(m.label)+'<span class="v '+(aw?"win":"")+'">'+m.fmt(va)+' <span class="rk">#'+(ra==null?"—":ra)+'</span></span><span class="v '+(bw?"win":"")+'">'+m.fmt(vb)+' <span class="rk">#'+(rb==null?"—":rb)+'</span></span></div>';
   });
+  h+='</div><div class="edges">'+blk(ca,matchups(a,b))+blk(cb,matchups(b,a))+'</div></div>';
   h+='</div></div>'; return h;
 }
 
@@ -383,8 +451,8 @@ function init(data){
   fill($("selA"),def); fill($("selCA"),def); fill($("selCB"),defB);
   $("ctrl").style.display="flex"; $("foot").style.display="flex";
 
-  $("mTeam").onclick=()=>{mode="team";$("mTeam").classList.add("on");$("mCmp").classList.remove("on");$("pickTeam").style.display="";$("pickCmp").style.display="none";render();};
-  $("mCmp").onclick=()=>{mode="compare";$("mCmp").classList.add("on");$("mTeam").classList.remove("on");$("pickTeam").style.display="none";$("pickCmp").style.display="";render();};
+  $("mTeam").onclick=()=>{mode="team";document.body.classList.remove("cmp-mode");$("mTeam").classList.add("on");$("mCmp").classList.remove("on");$("pickTeam").style.display="";$("pickCmp").style.display="none";render();};
+  $("mCmp").onclick=()=>{mode="compare";document.body.classList.add("cmp-mode");$("mCmp").classList.add("on");$("mTeam").classList.remove("on");$("pickTeam").style.display="none";$("pickCmp").style.display="";render();};
   $("selA").onchange=()=>{location.hash=$("selA").value;render();};
   $("selCA").onchange=render; $("selCB").onchange=render;
   window.addEventListener("hashchange",()=>{const c=(location.hash||"").replace("#","").toUpperCase();if(mode==="team"&&BYCODE[c]&&c!==$("selA").value){$("selA").value=c;render();}});
