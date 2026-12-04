@@ -32,6 +32,8 @@
   .ctrl .seg button{background:none;border:0;color:var(--dim);font:inherit;cursor:pointer;padding:0 2px}
   .ctrl .seg button.on{color:var(--ink);text-decoration:underline}
   .ctrl label{color:var(--dim)}
+  .ctrl #theme{margin-left:auto;background:none;border:0;color:var(--dim);font:inherit;font-size:12px;cursor:pointer;padding:0}
+  .ctrl #theme:hover{color:var(--ink)}
   select{background:var(--win);color:var(--ink);border:1px solid var(--line);font:inherit;font-size:12px;padding:3px 6px;border-radius:0}
 
   .win{border:1px solid var(--line);background:var(--win);margin-bottom:22px}
@@ -86,9 +88,12 @@
   .cmp .cmpgrid{display:grid;grid-template-columns:1fr 300px;gap:26px;align-items:start}
   .cmp .edges{border:1px solid var(--line);padding:11px 13px}
   .cmp .edblk{margin-bottom:13px} .cmp .edblk:last-child{margin-bottom:0}
-  .cmp .edh{display:flex;gap:6px;align-items:center;margin-bottom:5px}
-  .cmp .edtog{background:none;border:0;color:var(--dim);font:inherit;font-size:11px;letter-spacing:.07em;cursor:pointer;padding:0}
-  .cmp .edtog.on{color:var(--ink)} .cmp .edtog:hover{color:var(--ink)}
+  .cmp .edh{display:flex;gap:9px;align-items:baseline;margin-bottom:6px}
+  .cmp .edcode{color:var(--ink);font-weight:600;letter-spacing:.05em}
+  .cmp .edseg{display:flex;gap:7px;align-items:baseline;font-size:11px;margin-left:auto}
+  .cmp .edtog{background:none;border:0;border-bottom:1px solid transparent;color:var(--dim);font:inherit;cursor:pointer;padding:0 0 1px}
+  .cmp .edtog.on{color:var(--ink);border-bottom-color:var(--ink)}
+  .cmp .edtog:hover{color:var(--ink)}
   .cmp .edlist[hidden]{display:none}
   .cmp .eln{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;padding:0;white-space:nowrap}
   .cmp .el{color:var(--ink);overflow:hidden;text-overflow:ellipsis} .cmp .er{flex:none;font-variant-numeric:tabular-nums}
@@ -124,10 +129,10 @@
     <div class="seg"><button id="mTeam" class="on" type="button">team</button> <span class="mut">/</span> <button id="mCmp" type="button">compare</button></div>
     <span id="pickTeam"><label>pick</label> <select id="selA"></select></span>
     <span id="pickCmp" style="display:none"><label>a</label> <select id="selCA"></select> <label>b</label> <select id="selCB"></select></span>
+    <button id="theme" type="button" title="toggle theme (t)">◐ dark</button>
   </div>
   <div id="out"><div class="err">loading <b>teams.json</b> …</div></div>
   <div class="foot" id="foot" style="display:none">
-    <button id="theme" type="button">[t] theme</button>
     <span>ranks /30 · quality metrics only in best/worst</span>
     <span>src: nba.com · pbpstats · basketball-reference</span>
   </div>
@@ -423,14 +428,14 @@ function compareView(a,b){
   const mln=x=>'<div class="eln"><span class="el">'+esc(x.label)+'</span><span class="er"><span class="g">#'+x.oR+'</span> <span class="mut">off</span> · <span class="b">#'+x.dR+'</span> <span class="mut">def</span></span></div>';
   const rl=list=>list.length?list.map(mln).join(""):'<div class="eln mut">no clear edge</div>';
   // att = where this team's offense beats the opponent's defense; exp = where the opponent's offense beats this team's defense
-  const blk=(code,att,exp)=>'<div class="edblk"><div class="edh">'
-    +'<button type="button" class="edtog on" data-m="att">'+code+' attacking</button><span class="mut">·</span>'
-    +'<button type="button" class="edtog" data-m="exp">exposed</button></div>'
+  const blk=(code,att,exp)=>'<div class="edblk"><div class="edh"><span class="edcode">'+code+'</span>'
+    +'<span class="edseg"><button type="button" class="edtog on" data-m="att">attacking</button><span class="mut">/</span>'
+    +'<button type="button" class="edtog" data-m="exp">exposed</button></span></div>'
     +'<div class="edlist" data-l="att">'+rl(att)+'</div>'
     +'<div class="edlist" data-l="exp" hidden>'+rl(exp)+'</div></div>';
   let h='<div class="win cmp"><div class="tb"><span class="fn">compare</span><span>'+ca+' vs '+cb+'</span></div><div class="bd">';
   h+='<div class="mh"><span></span>'+head(a)+head(b)+'</div>';
-  h+='<div class="explain">matchups pair one team’s offense against where the other is weak defensively (its offense rank vs the opponent’s rank at defending that), and the table lists every stat with both teams’ value and league rank, better side in green. toggle a card to <span class="ink">exposed</span> for where the opponent attacks that team.</div>';
+  h+='<div class="explain">the cards on the right list matchup edges. <span class="ink">#2 off</span> = that team’s offense ranks 2nd in the league at that action; <span class="ink">#19 def</span> = the opponent’s defense ranks only 19th at stopping it — the wider the gap, the bigger the edge. click <span class="ink">attacking</span> / <span class="ink">exposed</span> on a card to flip between where that team attacks and where it gets attacked. the table below shows every stat with both teams’ value and league rank, better side in green.</div>';
   h+='<div class="cmpgrid"><div class="cmptable"><div class="cmpch"><span>stat</span><span>'+ca+'</span><span>'+cb+'</span></div>';
   let last=null;
   CMP.forEach(m=>{ if(m.tab!==last){h+='<div class="hd">'+esc(m.tab)+'</div>';last=m.tab;}
@@ -494,7 +499,7 @@ function init(data){
 
 (function(){const root=document.documentElement,KEY="tc-theme";
   const rd=()=>{try{return localStorage.getItem(KEY)}catch(e){return null}},wr=v=>{try{localStorage.setItem(KEY,v)}catch(e){}};
-  const lab=()=>{const btn=$("theme");if(btn)btn.textContent="[t] "+(root.getAttribute("data-theme")==="light"?"dark":"light")+" theme";};
+  const lab=()=>{const btn=$("theme");if(btn){const d=root.getAttribute("data-theme")==="light";btn.textContent=d?"◐ light":"◑ dark";}};
   root.setAttribute("data-theme",rd()||(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"));lab();
   const flip=()=>{const n=root.getAttribute("data-theme")==="light"?"dark":"light";root.setAttribute("data-theme",n);wr(n);lab();};
   const tb=$("theme");if(tb)tb.addEventListener("click",flip);
