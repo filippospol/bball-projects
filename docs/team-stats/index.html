@@ -32,8 +32,12 @@
   .ctrl .seg button{background:none;border:0;color:var(--dim);font:inherit;cursor:pointer;padding:0 2px}
   .ctrl .seg button.on{color:var(--ink);text-decoration:underline}
   .ctrl label{color:var(--dim)}
-  .ctrl #theme{margin-left:auto;background:none;border:0;color:var(--dim);font:inherit;font-size:12px;cursor:pointer;padding:0}
+  .ctrl #expl{margin-left:auto;background:none;border:0;color:var(--dim);font:inherit;font-size:12px;cursor:pointer;padding:0}
+  .ctrl #expl.on{color:var(--ink);text-decoration:underline} .ctrl #expl:hover{color:var(--ink)}
+  .ctrl #theme{background:none;border:0;color:var(--dim);font:inherit;font-size:12px;cursor:pointer;padding:0}
   .ctrl #theme:hover{color:var(--ink)}
+  .exln{display:none;color:var(--dim);font-size:11px;line-height:1.4;padding:0 0 5px 2px;max-width:66ch}
+  body.exp .exln{display:block}
   select{background:var(--win);color:var(--ink);border:1px solid var(--line);font:inherit;font-size:12px;padding:3px 6px;border-radius:0}
 
   .win{border:1px solid var(--line);background:var(--win);margin-bottom:22px}
@@ -129,6 +133,7 @@
     <div class="seg"><button id="mTeam" class="on" type="button">team</button> <span class="mut">/</span> <button id="mCmp" type="button">compare</button></div>
     <span id="pickTeam"><label>pick</label> <select id="selA"></select></span>
     <span id="pickCmp" style="display:none"><label>a</label> <select id="selCA"></select> <label>b</label> <select id="selCB"></select></span>
+    <button id="expl" type="button" title="show stat explainers">explain</button>
     <button id="theme" type="button" title="toggle theme (t)">◐ dark</button>
   </div>
   <div id="out"><div class="err">loading <b>teams.json</b> …</div></div>
@@ -153,6 +158,7 @@ const ppp=v=>isFinite(v)?v.toFixed(2):"—";
 const ord=n=>{const s=["th","st","nd","rd"],x=n%100;return n+(s[(x-20)%10]||s[x]||s[0]);};
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const kcell=l=>{const d=DESC[l];return '<span class="k'+(d?' tip':'')+'"'+(d?' data-d="'+esc(d)+'"':'')+'>'+esc(l)+'</span>';};
+const exrow=l=>{const d=DESC[l];return d?'<div class="exln">'+esc(d)+'</div>':'';};
 const games=t=>{const g=num(t.TEAM_TOTALS_G);return isFinite(g)?g:(num(t.W)+num(t.L));};
 const sum=(t,ks)=>ks.reduce((a,k)=>a+num(t[k]),0);
 
@@ -291,7 +297,11 @@ const DESC={
  "touches /g":"total touches per game","pts / touch":"points produced per touch",
  "def rim fg%":"opponent field-goal % at the rim when defended (lower is better)","blocks /g":"blocks per game","steals /g":"steals per game",
  "deflections /g":"deflections per game","contested /g":"contested shots per game","charges /g":"charges drawn per game",
- "screen ast /g":"screen assists per game","box outs /g":"box-outs per game","loose balls /g":"loose balls recovered per game"
+ "screen ast /g":"screen assists per game","box outs /g":"box-outs per game","loose balls /g":"loose balls recovered per game",
+ // compare matchup categories
+ "fastbreak":"fast-break scoring — points in transition before the defense is set","paint":"scoring in the paint, close to the basket","off turnovers":"points scored off the opponent's turnovers","2nd chance":"second-chance points after offensive rebounds","three-point":"three-point accuracy from the field","at the rim":"finishing at the rim — field-goal% right at the basket","free throws":"getting to the free-throw line (free-throw rate)","ball security":"taking care of the ball — turnover rate on offense, forcing turnovers on defense","off. glass":"offensive rebounding — grabbing own misses to extend possessions","catch & shoot":"effective FG% on catch-and-shoot jumpers","pull-up":"effective FG% on self-created pull-up jumpers","pick & roll":"pick-and-roll run by the ball handler (points per possession)","roll man":"pick-and-roll finished by the screener rolling or popping (PPP)","handoff":"dribble-handoff actions (PPP)","off-screen":"shooters coming off screens (PPP)","rim pressure":"how often a team attacks the rim (share of shots at the rim)","corner 3":"accuracy on corner threes","above-break 3":"accuracy on above-the-break (non-corner) threes","short mid":"accuracy on short mid-range shots just outside the paint","long mid":"accuracy on long mid-range shots near the arc","open looks":"effective FG% when the nearest defender is 6+ feet away",
+ // form tab
+ "record":"overall win–loss record","conference":"conference rank and record","division":"division and record within it","streak":"current winning or losing streak","home / road":"record at home and on the road","vs east / west":"record against each conference","last 10":"win–loss over the last 10 games","last 2 wk":"net rating and offense/defense/net ranks over the last two weeks","last 10 gm":"net rating and offense/defense/net ranks over the last 10 games"
 };
 const CMP_KEYS=new Set([
  "overview|net rating","overview|offense","overview|defense","overview|pace",
@@ -321,7 +331,7 @@ function bestWorst(t){
   const str=reps.slice().sort((a,b)=>a.r-b.r).slice(0,5);
   const used=new Set(str.map(x=>x.m.fam));
   const wk=reps.slice().sort((a,b)=>b.r-a.r).filter(x=>!used.has(x.m.fam)).slice(0,5);
-  const line=(x,cls)=>'<div class="swr"><span class="sl">'+esc(x.m.sw||x.m.label)+'</span><span class="sv">'+x.m.fmt(x.v)+'</span><span class="sr '+cls+'">#'+x.r+'</span></div>';
+  const line=(x,cls)=>{const d=DESC[x.m.label];return '<div class="swr"><span class="sl'+(d?' tip':'')+'"'+(d?' data-d="'+esc(d)+'"':'')+'>'+esc(x.m.sw||x.m.label)+'</span><span class="sv">'+x.m.fmt(x.v)+'</span><span class="sr '+cls+'">#'+x.r+'</span></div>'+exrow(x.m.label);};
   return '<div class="sw"><div><div class="swh">strengths</div>'+str.map(x=>line(x,"g")).join("")
        + '</div><div><div class="swh">weaknesses</div>'+wk.map(x=>line(x,"b")).join("")+'</div></div>';
 }
@@ -329,7 +339,7 @@ function bestWorst(t){
 function tableStd(rows){
   let h='<div class="ch c4"><span>stat</span><span>value</span><span>avg</span><span>rank</span></div>';
   rows.forEach(m=>{const v=m.get(CUR),r=rankOf(m.get,m.dir,v),a=avg(m.get);
-    h+='<div class="rw c4">'+kcell(m.label)+'<span class="v">'+m.fmt(v)+'</span><span class="a">'+m.fmt(a)+'</span><span class="rk '+rc(r,!m.q)+'">'+(r==null?"—":r)+'</span></div>';
+    h+='<div class="rw c4">'+kcell(m.label)+'<span class="v">'+m.fmt(v)+'</span><span class="a">'+m.fmt(a)+'</span><span class="rk '+rc(r,!m.q)+'">'+(r==null?"—":r)+'</span></div>'+exrow(m.label);
   });
   return h;
 }
@@ -337,7 +347,7 @@ function tablePlay(side){
   const rows=M.filter(m=>m.tab==="playtype"&&m.side===side);
   let h='<div class="ch c5"><span>type</span><span>freq</span><span>ppp</span><span>lg ppp</span><span>rank</span></div>';
   rows.forEach(m=>{const v=m.get(CUR),r=rankOf(m.get,m.dir,v),a=avg(m.get),fq=m.fq(CUR);
-    h+='<div class="rw c5">'+kcell(m.label)+'<span class="fq">'+p0(fq)+'</span><span class="v">'+ppp(v)+'</span><span class="a">'+ppp(a)+'</span><span class="rk '+rc(r)+'">'+(r==null?"—":r)+'</span></div>';
+    h+='<div class="rw c5">'+kcell(m.label)+'<span class="fq">'+p0(fq)+'</span><span class="v">'+ppp(v)+'</span><span class="a">'+ppp(a)+'</span><span class="rk '+rc(r)+'">'+(r==null?"—":r)+'</span></div>'+exrow(m.label);
   });
   return h;
 }
@@ -348,7 +358,7 @@ function tabContent(tab){
   if(tab!=="form") return tableStd(M.filter(m=>m.tab===tab));
   if(tab==="form"){
     const rk=(k,dir)=>rtag(rankOf(x=>num(x[k]),dir,num(t[k])));
-    const kv=(k,v)=>'<div class="kv"><span class="kk">'+k+'</span><span class="vv">'+v+'</span></div>';
+    const kv=(k,v)=>'<div class="kv"><span class="kk'+(DESC[k]?' tip':'')+'"'+(DESC[k]?' data-d="'+esc(DESC[k])+'"':'')+'>'+k+'</span><span class="vv">'+v+'</span></div>'+exrow(k);
     let h="";
     h+=kv("record",'<span class="ink">'+esc(t.W)+'-'+esc(t.L)+'</span>');
     h+=kv("conference",ord(num(t.CONF_RANK))+' '+esc((t.CONFERENCE||"").toLowerCase())+' <span class="mut">·</span> '+esc((t.CONF_RECORD||"").trim()));
@@ -425,7 +435,7 @@ function matchups(att,dfn){
 function compareView(a,b){
   const head=t=>'<div class="cmhead">'+logoHTML(t.__code)+'<div><div class="cmn">'+esc(t.__name)+'</div><div class="cmr">'+esc(t.W)+'-'+esc(t.L)+'</div></div></div>';
   const ca=esc(a.__code.toLowerCase()), cb=esc(b.__code.toLowerCase());
-  const mln=x=>'<div class="eln"><span class="el">'+esc(x.label)+'</span><span class="er"><span class="g">#'+x.oR+'</span> <span class="mut">off</span> · <span class="b">#'+x.dR+'</span> <span class="mut">def</span></span></div>';
+  const mln=x=>{const d=DESC[x.label];return '<div class="eln"><span class="el'+(d?' tip':'')+'"'+(d?' data-d="'+esc(d)+'"':'')+'>'+esc(x.label)+'</span><span class="er"><span class="g">#'+x.oR+'</span> <span class="mut">off</span> · <span class="b">#'+x.dR+'</span> <span class="mut">def</span></span></div>'+exrow(x.label);};
   const rl=list=>list.length?list.map(mln).join(""):'<div class="eln mut">no clear edge</div>';
   // att = where this team's offense beats the opponent's defense; exp = where the opponent's offense beats this team's defense
   const blk=(code,att,exp)=>'<div class="edblk"><div class="edh"><span class="edcode">'+code+'</span>'
@@ -441,7 +451,7 @@ function compareView(a,b){
   CMP.forEach(m=>{ if(m.tab!==last){h+='<div class="hd">'+esc(m.tab)+'</div>';last=m.tab;}
     const va=m.get(a),vb=m.get(b),ra=rankOf(m.get,m.dir,va),rb=rankOf(m.get,m.dir,vb);
     const aw=ra!=null&&rb!=null&&ra<rb, bw=ra!=null&&rb!=null&&rb<ra;
-    h+='<div class="r2">'+kcell(m.label)+'<span class="v '+(aw?"wn":"")+'">'+m.fmt(va)+' <span class="rk">#'+(ra==null?"—":ra)+'</span></span><span class="v '+(bw?"wn":"")+'">'+m.fmt(vb)+' <span class="rk">#'+(rb==null?"—":rb)+'</span></span></div>';
+    h+='<div class="r2">'+kcell(m.label)+'<span class="v '+(aw?"wn":"")+'">'+m.fmt(va)+' <span class="rk">#'+(ra==null?"—":ra)+'</span></span><span class="v '+(bw?"wn":"")+'">'+m.fmt(vb)+' <span class="rk">#'+(rb==null?"—":rb)+'</span></span></div>'+exrow(m.label);
   });
   h+='</div><div class="edges">'+blk(ca,matchups(a,b),matchups(b,a))+blk(cb,matchups(b,a),matchups(a,b))+'</div></div>';
   h+='</div></div>'; return h;
@@ -487,6 +497,7 @@ function init(data){
   $("mCmp").onclick=()=>{mode="compare";document.body.classList.add("cmp-mode");$("mCmp").classList.add("on");$("mTeam").classList.remove("on");$("pickTeam").style.display="none";$("pickCmp").style.display="";render();};
   $("selA").onchange=()=>{location.hash=$("selA").value;render();};
   $("selCA").onchange=render; $("selCB").onchange=render;
+  $("expl").onclick=()=>{const on=document.body.classList.toggle("exp");$("expl").classList.toggle("on",on);};
   window.addEventListener("hashchange",()=>{const c=(location.hash||"").replace("#","").toUpperCase();if(mode==="team"&&BYCODE[c]&&c!==$("selA").value){$("selA").value=c;render();}});
   // attacking / exposed toggle inside each compare card (delegated: survives re-render)
   document.addEventListener("click",e=>{const btn=e.target.closest(".edtog");if(!btn)return;
